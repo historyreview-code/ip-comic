@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫画连载 · 一页一话</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥟</text></svg>">
+<style>
+  :root {
+    --paper: #f6f0e4; --paper2: #efe7d6; --ink: #4a3f35; --ink2: #8c7e6e;
+    --accent: #b4543c; --cream: #faf7f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  header.site {
+    max-width: 980px; margin: 0 auto; padding: 56px 24px 8px; text-align: center;
+  }
+  header.site .kicker { color: var(--accent); font-size: 14px; letter-spacing: .35em; text-indent: .35em; }
+  header.site h1 { font-size: 34px; letter-spacing: .12em; margin: 10px 0 8px; }
+  header.site p { color: var(--ink2); font-size: 15px; }
+  .list { max-width: 980px; margin: 36px auto 0; padding: 0 24px 72px; display: flex; flex-direction: column; gap: 28px; }
+  a.card {
+    display: flex; gap: 22px; background: var(--cream); border-radius: 18px; padding: 20px;
+    text-decoration: none; color: var(--ink); position: relative; overflow: hidden;
+    box-shadow: 0 2px 6px rgba(74,63,53,.08), 0 12px 28px rgba(74,63,53,.07);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  a.card:hover { transform: translateY(-3px); box-shadow: 0 4px 10px rgba(74,63,53,.10), 0 18px 36px rgba(74,63,53,.12); }
+  a.card .cover {
+    flex: 0 0 168px; aspect-ratio: 3/5; border-radius: 10px; overflow: hidden;
+    background: var(--paper2); border: 1px solid rgba(74,63,53,.12);
+  }
+  a.card .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .info { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 6px 2px; }
+  .info .tag {
+    display: inline-block; align-self: flex-start; background: var(--accent); color: #fdf8f3;
+    font-size: 12px; padding: 4px 12px; border-radius: 999px; letter-spacing: .08em; margin-bottom: 12px;
+  }
+  .info h2 { font-size: 24px; line-height: 1.25; margin-bottom: 8px; }
+  .info .sub { color: var(--ink2); font-size: 14px; margin-bottom: 16px; }
+  .info .quote { font-size: 15px; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 12px; line-height: 1.6; }
+  .info .read { margin-top: 18px; color: var(--accent); font-size: 15px; font-weight: 600; letter-spacing: .05em; }
+  .badge-new {
+    position: absolute; top: 18px; right: -34px; transform: rotate(38deg);
+    background: var(--accent); color: #fff; font-size: 12px; letter-spacing: .2em;
+    padding: 4px 40px 3px 44px; box-shadow: 0 2px 6px rgba(180,84,60,.4);
+  }
+  footer { text-align: center; color: var(--ink2); font-size: 13px; padding: 0 24px 48px; letter-spacing: .06em; }
+  @media (max-width: 640px) {
+    header.site h1 { font-size: 27px; }
+    a.card { flex-direction: column; gap: 16px; }
+    a.card .cover { flex: none; width: 62%; max-width: 240px; margin: 0 auto; }
+    .info { align-items: center; text-align: center; padding: 0 6px 10px; }
+    .info .tag { align-self: center; }
+    .info .quote { border-left: none; padding: 0; }
+    .info .read { margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="kicker">COMIC SERIES</div>
+  <h1>漫画连载</h1>
+  <p>一话一个身边故事 · 点开就能看 · 手机横竖屏皆宜</p>
+</header>
+<main class="list" id="list"></main>
+<footer>更新不定期，但每一话都是完整的 · 点卡片开始阅读</footer>
+<script src="js/manifest.js"></script>
+<script>
+  const list = document.getElementById("list");
+  EPISODES.forEach((ep, i) => {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = "reader.html?ep=" + ep.id;
+    a.innerHTML =
+      (i === 0 ? '<span class="badge-new">NEW</span>' : "") +
+      '<div class="cover"><img src="img/' + ep.id + '/cover.jpg" alt="' + ep.title + ' 封面" loading="lazy"></div>' +
+      '<div class="info">' +
+        '<span class="tag">' + ep.tag + "</span>" +
+        "<h2>" + ep.title + "</h2>" +
+        '<div class="sub">' + ep.subtitle + "</div>" +
+        '<div class="quote">「' + ep.quote + "」</div>" +
+        '<div class="read">开始阅读 →</div>' +
+      "</div>";
+    list.appendChild(a);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>阅读中 · 漫画连载</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥟</text></svg>">
+<style>
+  :root {
+    --paper: #f6f0e4; --paper2: #e9e0cc; --ink: #4a3f35; --ink2: #8c7e6e;
+    --accent: #b4543c; --cream: #faf7f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    background: var(--paper2); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    flex: none; height: 50px; display: flex; align-items: center; gap: 12px;
+    padding: 0 14px; background: rgba(246,240,228,.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(74,63,53,.14); z-index: 10;
+    padding-top: env(safe-area-inset-top);
+  }
+  header a.back { color: var(--ink2); text-decoration: none; font-size: 22px; padding: 6px 8px; border-radius: 8px; }
+  header a.back:active { background: rgba(74,63,53,.08); }
+  header .title { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .pageno { color: var(--ink2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  main { flex: 1; position: relative; overflow: hidden; touch-action: none; }
+  main .page {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  }
+  main img.pageimg {
+    max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none;
+    box-shadow: 0 6px 30px rgba(74,63,53,.18);
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  main img.pageimg.fading { opacity: 0; transform: translateX(14px) scale(.985); }
+  .zone { position: absolute; top: 0; bottom: 0; width: 30%; z-index: 5; cursor: pointer; }
+  .zone.prev { left: 0; }
+  .zone.next { right: 0; width: 70%; }
+  .chev {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+    width: 38px; height: 64px; display: flex; align-items: center; justify-content: center;
+    color: rgba(74,63,53,.45); font-size: 30px; border-radius: 10px; opacity: 0; transition: opacity .2s;
+    pointer-events: none;
+  }
+  main:hover .chev { opacity: 1; }
+  .chev.left { left: 10px; } .chev.right { right: 10px; }
+  nav.dots {
+    flex: none; height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(246,240,228,.94); border-top: 1px solid rgba(74,63,53,.12); z-index: 10;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.dots i {
+    width: 9px; height: 9px; border-radius: 50%; background: rgba(74,63,53,.22);
+    cursor: pointer; transition: all .18s;
+  }
+  nav.dots i.on { background: var(--accent); transform: scale(1.25); }
+  /* 结尾卡片 */
+  #end {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(74,63,53,.42); backdrop-filter: blur(6px);
+  }
+  #end.show { display: flex; animation: pop .28s ease; }
+  @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+  #end .card {
+    background: var(--cream); border-radius: 20px; padding: 40px 44px 34px; text-align: center;
+    max-width: 86vw; width: 400px; box-shadow: 0 24px 60px rgba(0,0,0,.28);
+    animation: rise .3s ease;
+  }
+  @keyframes rise { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #end .card .rule { width: 56px; height: 3px; background: var(--accent); margin: 0 auto 22px; }
+  #end .card .done { color: var(--accent); font-size: 14px; letter-spacing: .4em; text-indent: .4em; margin-bottom: 14px; }
+  #end .card h3 { font-size: 22px; margin-bottom: 14px; }
+  #end .card .quote { color: var(--ink2); font-size: 15px; line-height: 1.7; margin-bottom: 26px; }
+  #end .card .btns { display: flex; flex-direction: column; gap: 10px; }
+  #end .card a, #end .card button {
+    text-decoration: none; border: none; border-radius: 12px; padding: 13px 18px; font-size: 15px;
+    font-weight: 600; cursor: pointer; letter-spacing: .04em;
+  }
+  #end .card .primary { background: var(--accent); color: #fdf8f3; }
+  #end .card .plain { background: transparent; color: var(--ink2); border: 1px solid rgba(74,63,53,.25) !important; }
+  #end .card .ghost { background: transparent; color: var(--ink2); }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" aria-label="返回目录">‹</a>
+  <div class="title" id="title"></div>
+  <div class="pageno" id="pageno"></div>
+</header>
+<main id="main">
+  <div class="zone prev" id="zprev"></div>
+  <div class="zone next" id="znext"></div>
+  <div class="chev left">‹</div>
+  <div class="chev right">›</div>
+  <div class="page"><img class="pageimg" id="pageimg" alt="漫画页面"></div>
+</main>
+<nav class="dots" id="dots"></nav>
+<div id="end"><div class="card">
+  <div class="rule"></div>
+  <div class="done">本 话 完</div>
+  <h3 id="endtitle"></h3>
+  <div class="quote" id="endquote"></div>
+  <div class="btns" id="endbtns"></div>
+</div></div>
+<script src="js/manifest.js"></script>
+<script>
+(function () {
+  const qs = new URLSearchParams(location.search);
+  const epId = qs.get("ep") || EPISODES[0].id;
+  const idx0 = EPISODES.findIndex(e => e.id === epId);
+  const ep = EPISODES[idx0] || EPISODES[0];
+  const nextEp = idx0 > 0 ? EPISODES[idx0 - 1] : null;   // 目录新的在前
+  const N = ep.pages.length;
+  const src = i => "img/" + ep.id + "/" + ep.pages[i] + ".jpg";
+
+  document.getElementById("title").textContent = ep.title;
+  document.title = ep.title + " · 漫画连载";
+  document.getElementById("endtitle").textContent = ep.title;
+  document.getElementById("endquote").textContent = "「" + ep.quote + "」";
+
+  const img = document.getElementById("pageimg");
+  const pageno = document.getElementById("pageno");
+  const dots = document.getElementById("dots");
+  const end = document.getElementById("end");
+  let cur = Math.min(Math.max(parseInt(location.hash.replace("#p=", "")) || 1, 1), N);
+
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement("i");
+    d.addEventListener("click", () => go(i + 1));
+    dots.appendChild(d);
+  }
+
+  function show(i, animate) {
+    cur = i;
+    location.hash = "p=" + i;
+    const apply = () => {
+      img.src = src(i - 1);
+      img.onload = () => img.classList.remove("fading");
+    };
+    if (animate) { img.classList.add("fading"); setTimeout(apply, 150); } else apply();
+    pageno.textContent = i + " / " + N;
+    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i - 1));
+    if (i < N) { const nx = new Image(); nx.src = src(i); }
+  }
+  function go(i) {
+    if (i < 1) return;
+    if (i > N) { showEnd(); return; }
+    end.classList.remove("show");
+    show(i, true);
+  }
+  function showEnd() {
+    const btns = document.getElementById("endbtns");
+    btns.innerHTML = "";
+    if (nextEp) {
+      const a = document.createElement("a");
+      a.className = "primary";
+      a.href = "reader.html?ep=" + nextEp.id;
+      a.textContent = "下一话：" + nextEp.title;
+      btns.appendChild(a);
+    } else {
+      const a = document.createElement("a");
+      a.className = "primary";
+      a.href = "index.html";
+      a.textContent = "看看其他话";
+      btns.appendChild(a);
+    }
+    const again = document.createElement("button");
+    again.className = "ghost";
+    again.textContent = "再看一遍";
+    again.onclick = () => { end.classList.remove("show"); show(1, true); };
+    const back = document.createElement("button");
+    back.className = "plain";
+    back.textContent = "返回目录";
+    back.onclick = () => location.href = "index.html";
+    btns.appendChild(again);
+    btns.appendChild(back);
+    end.classList.add("show");
+  }
+
+  document.getElementById("znext").addEventListener("click", () => go(cur + 1));
+  document.getElementById("zprev").addEventListener("click", () => { end.classList.remove("show"); go(cur - 1); });
+  end.addEventListener("click", e => { if (e.target === end) end.classList.remove("show"); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === " ") go(cur + 1);
+    if (e.key === "ArrowLeft") { end.classList.remove("show"); go(cur - 1); }
+  });
+  let tx = null;
+  document.getElementById("main").addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+  document.getElementById("main").addEventListener("touchend", e => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (dx < -46) go(cur + 1);
+    else if (dx > 46) { end.classList.remove("show"); go(cur - 1); }
+    tx = null;
+  }, { passive: true });
+
+  show(cur, false);
+})();
+</script>
+</body>
+</html>
